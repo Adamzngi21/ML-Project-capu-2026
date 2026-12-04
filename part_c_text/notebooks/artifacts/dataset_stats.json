@@ -1,0 +1,104 @@
+{
+  "total_documents": 71167,
+  "class_counts": {
+    "Finance": 30023,
+    "Sports": 23057,
+    "Culture": 5619,
+    "Tech": 4409,
+    "Politics": 4344,
+    "Medical": 3715
+  },
+  "class_percent": {
+    "Finance": 42.19,
+    "Sports": 32.4,
+    "Culture": 7.9,
+    "Tech": 6.2,
+    "Politics": 6.1,
+    "Medical": 5.22
+  },
+  "overall": {
+    "chars": {
+      "min": 21.0,
+      "max": 37570.0,
+      "mean": 1414.43,
+      "median": 1205.0
+    },
+    "words": {
+      "min": 4.0,
+      "max": 6590.0,
+      "mean": 236.15,
+      "median": 201.0
+    }
+  },
+  "per_label": {
+    "Culture": {
+      "chars_min": 185,
+      "chars_max": 31627,
+      "chars_mean": 1719.93,
+      "chars_median": 1447.0,
+      "words_min": 30,
+      "words_max": 5113,
+      "words_mean": 290.95,
+      "words_median": 244.0
+    },
+    "Finance": {
+      "chars_min": 21,
+      "chars_max": 37570,
+      "chars_mean": 1453.96,
+      "chars_median": 1259.0,
+      "words_min": 4,
+      "words_max": 6590,
+      "words_mean": 241.19,
+      "words_median": 208.0
+    },
+    "Medical": {
+      "chars_min": 265,
+      "chars_max": 6973,
+      "chars_mean": 1546.85,
+      "chars_median": 1425.0,
+      "words_min": 44,
+      "words_max": 1237,
+      "words_mean": 260.87,
+      "words_median": 240.0
+    },
+    "Politics": {
+      "chars_min": 106,
+      "chars_max": 12137,
+      "chars_mean": 1023.18,
+      "chars_median": 878.0,
+      "words_min": 16,
+      "words_max": 2136,
+      "words_mean": 168.34,
+      "words_median": 144.0
+    },
+    "Sports": {
+      "chars_min": 40,
+      "chars_max": 13516,
+      "chars_mean": 1353.98,
+      "chars_median": 1110.0,
+      "words_min": 6,
+      "words_max": 2366,
+      "words_mean": 227.51,
+      "words_median": 186.0
+    },
+    "Tech": {
+      "chars_min": 273,
+      "chars_max": 11501,
+      "chars_mean": 1346.03,
+      "chars_median": 1202.0,
+      "words_min": 43,
+      "words_max": 2022,
+      "words_mean": 223.14,
+      "words_median": 198.0
+    }
+  },
+  "raw_file_count": 71246,
+  "dropped": {
+    "empty": 24,
+    "redundant_duplicate": 14,
+    "cross_category_duplicate": 2,
+    "invalid_stub_or_fragment": 39
+  },
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "pandas": "3.1.2"
+}

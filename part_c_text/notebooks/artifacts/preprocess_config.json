@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "seed": 42,
+  "dataset": {
+    "manifest_path": "artifacts/clean_manifest.csv",
+    "splits_path": "artifacts/splits.csv",
+    "total_documents": 71167,
+    "split_ratios": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "stratified": true,
+    "grouped": false
+  },
+  "preprocessing": {
+    "whitespace_normalization": "minimal",
+    "arabic_letter_normalization": {
+      "enabled": true,
+      "alef_variants": true,
+      "yaa_variants": true,
+      "kaf_variants": true
+    },
+    "hashtag_strategy": "marker",
+    "hashtag_fix_applied": true,
+    "stopwords_removal": false,
+    "diacritics_removal": false,
+    "tatweel_removal": false,
+    "digit_normalization": false,
+    "teh_marbuta_to_haa": false
+  },
+  "tokenization_hint": {
+    "tfidf_token_pattern": "(?u)#?\\b\\w+\\b"
+  },
+  "outputs": {
+    "val_results_path": "artifacts/val_results.json",
+    "cv_results_path": "artifacts/cv_results.json",
+    "final_test_metrics_path": "artifacts/test_metrics.json"
+  }
+}

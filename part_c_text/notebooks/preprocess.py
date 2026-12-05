@@ -3,9 +3,10 @@ import re
 import unicodedata
 from pathlib import Path
 
-_MULTI_SPACE_RE = re.compile(r"[ \t\f\v]+")
+_MULTI_SPACE_RE = re.compile(r"[ \t\f\v\u00a0]+")
+_INVISIBLE_RE = re.compile(r"[\u200b-\u200f\ufeff]+")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
-_HASHTAG_RE = re.compile(r"#(\S+)")
+_HASHTAG_RE = re.compile(r"(?<!\w)#(\w+)")
 
 _ALEF_MAP = str.maketrans({
     "\u0622": "\u0627",  # آ -> ا
@@ -15,6 +16,7 @@ _ALEF_MAP = str.maketrans({
 })
 _YAA_MAP = str.maketrans({
     "\u0649": "\u064a",  # ى -> ي
+    "\u06cc": "\u064a",  # ی -> ي (Persian yaa)
 })
 _KAF_MAP = str.maketrans({
     "\u06a9": "\u0643",  # ک -> ك
@@ -44,6 +46,7 @@ def apply_hashtag_marker(text: str) -> str:
 def normalize_whitespace_minimal(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = _INVISIBLE_RE.sub("", text)
     text = _MULTI_SPACE_RE.sub(" ", text)
     text = _MULTI_NEWLINE_RE.sub("\n\n", text)
     return text.strip()

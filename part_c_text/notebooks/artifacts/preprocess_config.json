@@ -30,7 +30,7 @@
     "teh_marbuta_to_haa": false
   },
   "tokenization_hint": {
-    "tfidf_token_pattern": "(?u)#?\\b\\w+\\b"
+    "tfidf_token_pattern": "(?u)\\b\\w+\\b"
   },
   "outputs": {
     "val_results_path": "artifacts/val_results.json",

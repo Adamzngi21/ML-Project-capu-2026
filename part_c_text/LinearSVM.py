@@ -1,5 +1,5 @@
 from pathlib import Path
-from preprocess import preprocess_text, load_config
+from notebooks.preprocess import preprocess_text, load_config
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split

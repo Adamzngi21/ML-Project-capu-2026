@@ -24,8 +24,8 @@ _KAF_MAP = str.maketrans({
     "\u06ab": "\u0643",
 })
 
-
-def load_config(config_path: str | Path = "artifacts/preprocess_config.json") -> dict:
+config_path = Path(__file__).resolve().parent / "artifacts" / "preprocess_config.json"
+def load_config(config_path: str | Path = config_path) -> dict:
     return json.loads(Path(config_path).read_text(encoding="utf-8"))
 
 

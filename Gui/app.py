@@ -1,266 +1,152 @@
+"""Interactive always-running CLI app for Part D (Streamlit-ready backend).
 
-import streamlit as st
+Run interactively:
+    python Gui/app.py
 
-st.set_page_config(
-    page_title="NEXUS AI | Machine Learning Studio",
-    page_icon="✦",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+Or run single predictions from the command line:
+    python Gui/app.py --list
+    python Gui/app.py --model car_linear_regression --input part_a_numerical/test_snippet.csv
+    python Gui/app.py --model news_linear_svm --file part_c_text/data/Sports/0000.txt
+"""
+from __future__ import annotations
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+import argparse
+import json
+import sys
+from pathlib import Path
 
-:root {
-    --bg: #080B16;
-    --surface: rgba(255,255,255,0.055);
-    --border: rgba(167,139,250,0.18);
-    --purple: #A78BFA;
-    --blue: #60A5FA;
-    --muted: #A5ACC7;
-}
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
-
-.stApp {
-    background:
-        radial-gradient(ellipse at 12% 15%, rgba(91,52,180,.20), transparent 38%),
-        radial-gradient(ellipse at 88% 75%, rgba(37,99,235,.17), transparent 38%),
-        var(--bg);
-    color: #F1F5F9;
-}
-
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-
-.block-container {
-    max-width: 1250px;
-    padding-top: 2.5rem;
-    padding-bottom: 3rem;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background: #0D1222;
-    border-right: 1px solid #202942;
-}
-
-[data-testid="stSidebar"] p {
-    color: var(--muted);
-}
-
-[data-testid="stSidebar"] h1 {
-    color: white;
-    font-size: 25px;
-    font-weight: 800;
-}
-
-[data-testid="stSidebar"] [data-testid="stSidebarNav"] {
-    padding-top: 1rem;
-}
-
-[data-testid="stSidebar"] a {
-    border-radius: 9px;
-}
-
-/* Hero */
-.hero {
-    position: relative;
-    overflow: hidden;
-    padding: 65px 55px;
-    border-radius: 28px;
-    background:
-        radial-gradient(circle at 90% 20%, rgba(96,165,250,.22), transparent 35%),
-        linear-gradient(120deg, #171B3A, #251A4B 55%, #102D48);
-    border: 1px solid rgba(167,139,250,.25);
-    margin-bottom: 45px;
-}
-
-.hero-tag {
-    color: var(--purple);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 3px;
-}
-
-.hero h1 {
-    color: white;
-    font-size: clamp(34px, 5vw, 54px);
-    font-weight: 800;
-    line-height: 1.15;
-    margin: 20px 0;
-}
-
-.hero p {
-    color: #C2C9DC;
-    font-size: 16px;
-    max-width: 650px;
-    line-height: 1.8;
-}
-
-.section-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: #F8FAFC;
-    margin-bottom: 8px;
-}
-
-.section-subtitle {
-    color: #8490A8;
-    margin-bottom: 28px;
-}
-
-/* Application cards */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    transition: border-color .25s ease, transform .25s ease;
-}
-
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-    border-color: var(--purple);
-    transform: translateY(-4px);
-}
-
-.app-icon {
-    font-size: 34px;
-    margin-bottom: 15px;
-}
-
-.app-description {
-    color: var(--muted);
-    min-height: 55px;
-    line-height: 1.7;
-}
-
-.app-category {
-    color: var(--purple);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-    margin-top: 18px;
-}
-
-.stButton button, .stLinkButton a {
-    background: linear-gradient(100deg, #7047EB, #397CEB);
-    color: white !important;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    transition: .2s ease;
-}
-
-.stButton button:hover, .stLinkButton a:hover {
-    border: 1px solid #A78BFA;
-    transform: translateY(-2px);
-}
-
-hr {
-    border-color: #263149;
-    margin: 35px 0;
-}
-
-.footer {
-    text-align: center;
-    color: #64748B;
-    font-size: 12px;
-    padding-top: 10px;
-}
-</style>
-""", unsafe_allow_html=True)
+from Gui.predictors import get_numeric_schema, predict  # noqa: E402
+from Gui.registry import ModelSpec, list_models  # noqa: E402
 
 
-# Sidebar branding: Streamlit handles page navigation automatically.
-with st.sidebar:
-    st.markdown("# ✦ NEXUS AI")
-    st.caption("MACHINE LEARNING STUDIO")
-    st.divider()
-    st.caption("AI310 | FALL 2026")
-    st.caption("Machine Learning Project")
+def _print_menu(models: list[ModelSpec]) -> None:
+    print("\n" + "=" * 60)
+    print("ML Project Prediction Tool — Select a Model")
+    print("=" * 60)
+    for idx, spec in enumerate(models, start=1):
+        status = "" if spec.available else " [UNAVAILABLE]"
+        print(f"  {idx}. [{spec.input_type:<7}] {spec.name}{status}")
+        if not spec.available and spec.unavailable_reason:
+            print(f"       -> {spec.unavailable_reason}")
+    print("  0. Exit")
 
 
-# Hero
-st.markdown("""
-<div class="hero">
-    <div class="hero-tag">✦ INTELLIGENCE MEETS INNOVATION</div>
-    <h1>Explore the Power<br>of Machine Learning.</h1>
-    <p>
-        Three intelligent applications. One unified experience.
-        Predict vehicle prices, recognize flower species,
-        and discover insights from news articles.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+def _prompt_numeric() -> dict | Path:
+    mode = input("Enter [1] single car listing or [2] CSV file path (default 1): ").strip() or "1"
+    if mode == "2":
+        path_str = input("CSV file path: ").strip().strip('"').strip("'")
+        return Path(path_str)
 
+    schema = get_numeric_schema()
+    print(f"Fuels: {', '.join(schema['fuels'])}")
+    print(f"Transmissions: {', '.join(schema['transmissions'])}")
+    brand = input("Brand (e.g. Kia): ").strip()
+    model_name = input("Model (e.g. Rio): ").strip()
+    year_str = input("Year (e.g. 2013): ").strip()
+    km_str = input("Mileage in km (leave blank if unknown): ").strip()
+    fuel = input("Fuel (default Gas): ").strip() or "Gas"
+    transmission = input("Transmission (default Automatic): ").strip() or "Automatic"
 
-st.markdown(
-    '<div class="section-title">Explore Applications</div>',
-    unsafe_allow_html=True
-)
-st.markdown(
-    '<div class="section-subtitle">Choose an AI application to get started.</div>',
-    unsafe_allow_html=True
-)
-
-
-col1, col2, col3 = st.columns(3, gap="medium")
-
-apps = [
-    {
-        "icon": "🚗",
-        "title": "Car Price Prediction",
-        "description": "Estimate vehicle prices using a trained machine learning model.",
-        "category": "REGRESSION · PREDICTION",
-        "page": "pages/1_Car_Price.py"
-    },
-    {
-        "icon": "🌸",
-        "title": "Flower Recognition",
-        "description": "Identify flower species through image-based classification.",
-        "category": "COMPUTER VISION · CLASSIFICATION",
-        "page": "pages/2_Flower_Recognition.py"
-    },
-    {
-        "icon": "📰",
-        "title": "News Classification",
-        "description": "Analyze written content and predict its news category.",
-        "category": "NLP · TEXT CLASSIFICATION",
-        "page": "pages/3_News_Classification.py"
+    return {
+        "brand": brand,
+        "model": model_name,
+        "year": float(year_str),
+        "km": float(km_str) if km_str else None,
+        "fuel": fuel,
+        "transmission": transmission,
     }
-]
-
-for column, app in zip([col1, col2, col3], apps):
-    with column:
-        with st.container(border=True):
-            st.markdown(
-                f'<div class="app-icon">{app["icon"]}</div>',
-                unsafe_allow_html=True
-            )
-            st.markdown(f"### {app['title']}")
-            st.markdown(
-                f'<div class="app-description">{app["description"]}</div>',
-                unsafe_allow_html=True
-            )
-            st.markdown(
-                f'<div class="app-category">{app["category"]}</div>',
-                unsafe_allow_html=True
-            )
-            st.page_link(
-                app["page"],
-                label="Explore Model →",
-                use_container_width=True
-            )
 
 
-st.divider()
+def _prompt_image() -> Path:
+    path_str = input("Image file path (.jpg/.png): ").strip().strip('"').strip("'")
+    return Path(path_str)
 
-st.markdown("""
-<div class="footer">
-    NEXUS AI © 2026 · Powered by Machine Learning
-</div>
-""", unsafe_allow_html=True)
+
+def _prompt_text() -> str | Path:
+    mode = input("Enter [1] paste text or [2] .txt file path (default 1): ").strip() or "1"
+    if mode == "2":
+        path_str = input("Text file path: ").strip().strip('"').strip("'")
+        return Path(path_str)
+    print("Enter/paste text (single line), then press Enter:")
+    return input("> ")
+
+
+def _prompt_for_spec(spec: ModelSpec):
+    if spec.input_type == "numeric":
+        return _prompt_numeric()
+    if spec.input_type == "image":
+        return _prompt_image()
+    if spec.input_type == "text":
+        return _prompt_text()
+    raise ValueError(f"Unsupported input type: {spec.input_type}")
+
+
+def run_interactive() -> None:
+    models = list_models(include_unavailable=True)
+    while True:
+        _print_menu(models)
+        choice = input("\nSelect model number (or 'q' to quit): ").strip().lower()
+        if choice in {"0", "q", "quit", "exit"}:
+            print("Goodbye.")
+            break
+
+        if not choice.isdigit() or not (1 <= int(choice) <= len(models)):
+            print("Invalid selection. Please enter a number from the menu.")
+            continue
+
+        spec = models[int(choice) - 1]
+        if not spec.available:
+            print(f"\nCannot run {spec.name}: {spec.unavailable_reason}")
+            continue
+
+        print(f"\nSelected: {spec.name} ({spec.description})")
+        try:
+            raw_input = _prompt_for_spec(spec)
+            result = predict(spec.id, raw_input)
+            print("\n" + "-" * 40)
+            print(result.format_human())
+            print("-" * 40)
+        except Exception as exc:
+            print(f"\nError: {exc}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Unified ML Project Prediction CLI")
+    parser.add_argument("--list", action="store_true", help="List registered models and exit")
+    parser.add_argument("--model", help="Model id from the registry")
+    parser.add_argument("--input", help="File path (CSV, image, or text file)")
+    parser.add_argument("--text", help="Inline text input (for text models)")
+    parser.add_argument("--file", help="Path to a .txt file (for text models)")
+    parser.add_argument("--json", dest="raw_json", help="Inline JSON dict/list (for numeric models)")
+    args = parser.parse_args()
+
+    if args.list:
+        for spec in list_models(include_unavailable=True):
+            status = "ready" if spec.available else f"unavailable: {spec.unavailable_reason}"
+            print(f"{spec.id:24s} | {spec.input_type:7s} | {spec.name} | {status}")
+        return
+
+    if args.model:
+        if args.raw_json is not None:
+            payload = json.loads(args.raw_json)
+        elif args.text is not None:
+            payload = args.text
+        elif args.file is not None:
+            payload = Path(args.file)
+        elif args.input is not None:
+            payload = Path(args.input)
+        else:
+            raise SystemExit("Provide one of --input, --text, --file, or --json with --model.")
+        res = predict(args.model, payload)
+        print(res.format_human())
+        return
+
+    run_interactive()
+
+
+if __name__ == "__main__":
+    main()

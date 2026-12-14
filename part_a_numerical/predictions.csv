@@ -1,0 +1,6 @@
+brand_model,car_age,km,pred_knn,pred_linear
+Kia Rio,13.0,122000.0,558817.0,579688.0
+Chevrolet Aveo,9.0,2017.0,405850.0,612242.0
+Hyundai Matrix,20.0,260000.0,406526.0,411243.0
+Nissan Qashqai,1.0,50000.0,1124335.0,1319607.0
+Daewoo Lanos 2,20.0,260000.0,253683.0,255408.0

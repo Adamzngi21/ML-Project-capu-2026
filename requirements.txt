@@ -1,0 +1,29 @@
+# Core data processing
+numpy
+pandas
+scipy
+
+# Data visualization
+matplotlib
+seaborn
+
+# Machine Learning
+scikit-learn>=1.4
+joblib
+
+# Image Processing
+tensorflow
+tensorflow-datasets
+opencv-python
+scikit-image
+
+# Text Processing
+nltk
+
+# Numerical Data
+datasets
+ipywidgets
+
+# Jupyter Notebook
+jupyter
+ipykernel
